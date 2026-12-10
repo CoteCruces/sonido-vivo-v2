@@ -54,3 +54,12 @@ http://localhost:8090/api/usuarios
 
 **URL EUREKA**
 http://localhost:8761/
+
+
+
+
+**POSTMAN** 
+POST
+http://localhost:8085/api/usuarios/login
+Bearer Token
+http://localhost:8084/api/productos
