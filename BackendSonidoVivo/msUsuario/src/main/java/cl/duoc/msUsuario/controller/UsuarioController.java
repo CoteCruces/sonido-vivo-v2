@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 import java.util.List;
 
@@ -50,13 +51,12 @@ public class UsuarioController {
         return ResponseEntity.ok(nuevoUsuario);
     }
 
-    
     @Operation(summary = "Listar usuarios", description = "Obtiene la lista de usuarios registrados.")
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping
     public List<Usuario> obtenerTodos() {
         return usuarioService.listarTodos();
     }
-
 
     // GET: Consultar los datos del usuario autenticado.
     @Operation(summary = "Consultar mi perfil", description = "Obtiene los datos del usuario identificado por la autenticación vigente.")
@@ -65,6 +65,7 @@ public class UsuarioController {
         @ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
         @ApiResponse(responseCode = "404", description = "Registro no encontrado")
     })
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/perfil")
     public ResponseEntity<Usuario> obtenerPerfil(
             Authentication authentication) {
@@ -86,7 +87,6 @@ public class UsuarioController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-
     // PUT: Actualizar los datos del usuario autenticado.
     @Operation(summary = "Actualizar mi perfil", description = "Actualiza los datos del usuario autenticado.")
     @ApiResponses(value = {
@@ -94,6 +94,7 @@ public class UsuarioController {
         @ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
         @ApiResponse(responseCode = "404", description = "Registro no encontrado")
     })
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/perfil")
     public ResponseEntity<Usuario> actualizarPerfil(
             Authentication authentication,
@@ -116,12 +117,12 @@ public class UsuarioController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    
     @Operation(summary = "Buscar usuario por ID", description = "Obtiene un usuario por su identificador.")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Solicitud exitosa"),
         @ApiResponse(responseCode = "404", description = "Registro no encontrado")
     })
+    @SecurityRequirement(name = "bearerAuth")
     @GetMapping("/{id}")
     public ResponseEntity<Usuario> obtenerPorId(@PathVariable Long id) {
         return usuarioService.buscarPorId(id)
@@ -131,6 +132,7 @@ public class UsuarioController {
 
     // POST: Crear nuevo (vía Admin o CRUD interno)
     @Operation(summary = "Crear usuario", description = "Registra un usuario mediante el endpoint de administración.")
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<Usuario> crear(@RequestBody Usuario usuario) {
         Usuario creado = usuarioService.guardar(usuario);
@@ -139,6 +141,7 @@ public class UsuarioController {
 
     // PUT: Actualizar existente
     @Operation(summary = "Actualizar usuario", description = "Modifica los datos de un usuario identificado por ID.")
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
     public ResponseEntity<Usuario> actualizar(@PathVariable Long id, @RequestBody Usuario usuarioDetalles) {
         Usuario actualizado = usuarioService.actualizar(id, usuarioDetalles);
@@ -151,6 +154,7 @@ public class UsuarioController {
         @ApiResponse(responseCode = "204", description = "Registro eliminado"),
         @ApiResponse(responseCode = "404", description = "Registro no encontrado")
     })
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         if (usuarioService.buscarPorId(id).isPresent()) {

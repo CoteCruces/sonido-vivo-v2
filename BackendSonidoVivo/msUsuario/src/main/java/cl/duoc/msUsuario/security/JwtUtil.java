@@ -11,6 +11,12 @@ import java.security.Key;
 import java.util.Base64;
 import java.util.Date;
 import java.util.function.Function;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.channels.FileChannel;
+import java.security.SecureRandom;
 
 @Component
 public class JwtUtil {
@@ -23,13 +29,7 @@ public class JwtUtil {
     // Leer la clave JWT desde Windows.
     public JwtUtil() {
 
-        String secreto = System.getenv("JWT_SECRET");
-
-        if (secreto == null || secreto.isBlank()) {
-            throw new IllegalStateException(
-                "La variable JWT_SECRET no está configurada."
-            );
-        }
+        String secreto = obtenerClaveAutomatica();
 
         byte[] clave;
 
@@ -118,4 +118,53 @@ public class JwtUtil {
             Claims::getExpiration
         ).before(new Date());
     }
+
+    // Generar o recuperar la clave JWT compartida.
+private String obtenerClaveAutomatica() {
+
+    Path carpeta = Path.of(
+        System.getProperty("user.home"),
+        ".sonido-vivo"
+    );
+
+    Path archivo = carpeta.resolve("jwt.secret");
+    Path bloqueo = carpeta.resolve("jwt.lock");
+
+    try {
+        Files.createDirectories(carpeta);
+
+        try (
+            var canal = FileChannel.open(
+                bloqueo,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.WRITE
+            );
+            var lock = canal.lock()
+        ) {
+            if (Files.exists(archivo)) {
+                return Files.readString(archivo).trim();
+            }
+
+            byte[] clave = new byte[32];
+            new SecureRandom().nextBytes(clave);
+
+            String secreto = Base64.getEncoder()
+                    .encodeToString(clave);
+
+            Files.writeString(
+                archivo,
+                secreto,
+                StandardOpenOption.CREATE_NEW
+            );
+
+            return secreto;
+        }
+
+    } catch (IOException e) {
+        throw new IllegalStateException(
+            "No se pudo generar o recuperar la clave JWT.",
+            e
+        );
+    }
+}
 }
